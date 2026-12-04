@@ -26,16 +26,20 @@ if ('IntersectionObserver' in window) {
       if (!entry.isIntersecting) continue;
       const element = entry.target;
       observer.unobserve(element);
+      element.classList.remove('entry-pending');
       if (reduced || element.matches(':focus-within')) continue;
       const group = element.parentElement;
       const order = siblingsSeen.get(group) || 0;
       siblingsSeen.set(group, order + 1);
-      element.style.setProperty('--entry-delay', Math.min(order, 2) * 85 + 'ms');
+      element.style.setProperty('--entry-delay', Math.min(order, 2) * 140 + 'ms');
       element.classList.add('scroll-entry');
     }
-  }, { threshold: 0.06 });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0 });
   const targets = '.section-top, .about-grid > *, .section-title > *, .project-card, .skill-grid article, .journey-grid > h2, .timeline article, .contact > *';
-  document.querySelectorAll(targets).forEach(element => observer.observe(element));
+  document.querySelectorAll(targets).forEach(element => {
+    element.classList.add('entry-pending');
+    observer.observe(element);
+  });
 }
 const filters = $('.filters'); filters.hidden = false;
 filters.addEventListener('click', e => { const button = e.target.closest('[data-filter]'); if(!button) return; const filter = button.dataset.filter; let count = 0;
@@ -44,6 +48,8 @@ filters.addEventListener('click', e => { const button = e.target.closest('[data-
 });
 let scheduled = false;
 function updateScroll() {
+  const heroTravel = reduced ? 0 : Math.min(1, Math.max(0, scrollY / innerHeight));
+  $('.hero-art').style.setProperty('--travel', heroTravel.toFixed(3));
   const range = document.documentElement.scrollHeight - innerHeight;
   document.documentElement.style.setProperty('--reading', String(range > 0 ? Math.min(1, Math.max(0, scrollY / range)) : 0));
   let active = ''; document.querySelectorAll('main > section[id]').forEach(section => { if(section.getBoundingClientRect().top < 200) active = section.id; });

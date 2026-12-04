@@ -31,7 +31,7 @@ html[data-motion=reduced] { scroll-behavior: auto; }
   html[data-motion=full] .scroll-entry { animation-delay: var(--entry-delay, 0ms); }
   html[data-motion=full] .scroll-entry {
     animation-name: rise-in;
-    animation-duration: 620ms;
+    animation-duration: 920ms;
     animation-timing-function: cubic-bezier(.2,.75,.25,1);
     animation-fill-mode: backwards;
   }
@@ -39,9 +39,23 @@ html[data-motion=reduced] { scroll-behavior: auto; }
     animation: none;
   }
   @keyframes rise-in {
-    from { opacity: 0; translate: 0 24px; }
+    from { opacity: 0; translate: var(--entry-x, 0px) var(--entry-y, 54px); }
     to { opacity: 1; translate: 0 0; }
   }
+  html[data-motion=full] .entry-pending:not(:focus-within) { opacity: 0; }
+  .about-copy { --entry-x: 24px; }
+  .project-card { --entry-y: 68px; }
+  html[data-motion=full] .hero-copy h1 {
+    animation: title-unfold 1050ms cubic-bezier(.16,.8,.24,1) both;
+  }
+  @keyframes title-unfold {
+    from { clip-path: inset(0 0 100%); translate: 0 42px; }
+    to { clip-path: inset(-12%); translate: 0 0; }
+  }
+  html[data-motion=full] .code-window { translate: 0 calc(var(--travel, 0) * 55px); }
+  html[data-motion=full] .learning-ticket { translate: 0 calc(var(--travel, 0) * -60px); }
+  html[data-motion=full] .sound-ticket { translate: 0 calc(var(--travel, 0) * -95px); }
+  html[data-motion=full] .orbit { rotate: calc(var(--travel, 0) * 22deg); }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   html[data-motion=full] .project-links a { transition: translate 180ms ease; }
