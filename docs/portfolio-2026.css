@@ -10,5 +10,53 @@ html[data-motion=reduced] *,html[data-motion=reduced] *:before,html[data-motion=
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 .orbit{inset:30px}
 .menu{display:none}
+.print-cv {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  padding: 0 0 7px;
+}
+.hero-actions { flex-wrap: wrap; }
+html[data-motion=reduced] { scroll-behavior: auto; }
+@media screen and (prefers-reduced-motion: no-preference) {
+  html[data-motion=full] .hero-copy { animation: none; }
+  html[data-motion=full] .hero-copy > * {
+    animation: rise-in 560ms cubic-bezier(.2,.75,.25,1) backwards;
+  }
+  .hero-copy > h1 { --entry-delay: 70ms; }
+  .hero-description { --entry-delay: 140ms; }
+  .hero-actions { --entry-delay: 210ms; }
+  .hero-signature { --entry-delay: 260ms; }
+  html[data-motion=full] .hero-copy > *,
+  html[data-motion=full] .scroll-entry { animation-delay: var(--entry-delay, 0ms); }
+  html[data-motion=full] .scroll-entry {
+    animation-name: rise-in;
+    animation-duration: 620ms;
+    animation-timing-function: cubic-bezier(.2,.75,.25,1);
+    animation-fill-mode: backwards;
+  }
+  html[data-motion=full] :is(.scroll-entry, .hero-copy > *):focus-within {
+    animation: none;
+  }
+  @keyframes rise-in {
+    from { opacity: 0; translate: 0 24px; }
+    to { opacity: 1; translate: 0 0; }
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html[data-motion=full] .project-links a { transition: translate 180ms ease; }
+  html[data-motion=full] .project-links a:hover { translate: 2px -2px; }
+}
+@media print {
+  .hero-actions, .skip, .scroll-hint, .project-visual, .project-links, .footer, .section-aside,
+  .project-body details, .sound-ticket, .contact-social button { display: none !important; }
+  .project-grid, .about-grid, .skill-grid, .journey-grid { display: block; }
+  .project-grid .project-card[hidden] { display: block !important; }
+  .project-body, .skill-grid article { padding: 10pt; }
+  .project-card, .skill-grid article, .timeline article { break-inside: avoid; }
+  .portrait { display: none; }
+  h2, h3 { break-after: avoid; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
 @media(max-width:620px){.sound-ticket{right:5px}.hero-art:before{inset:-20px}}
 @media print{.header,.ribbon,.hero-art,.reading,.filters,.scroll-hint,.contact-social button{display:none}.wrap{width:100%}.section{padding:25px 0}.hero{min-height:0;display:block;padding:20px 0}.reveal{opacity:1;transform:none}.project-card{break-inside:avoid}.project-visual{height:150px}body{font-size:11pt;background:white;color:black}}

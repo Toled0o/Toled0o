@@ -2,12 +2,13 @@ const $ = selector => document.querySelector(selector);
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 let reduced = motionPreference.matches;
 const motion = $('#motion'), theme = $('#theme'), menu = $('.menu');
-for (const button of [motion, theme, menu, $('#copy-email')]) button.hidden = false;
+const printButton = $('.print-cv');
+for (const button of [motion, theme, menu, $('#copy-email'), printButton]) button.hidden = false;
+printButton.addEventListener('click', () => window.print());
 $('.nav').classList.add('js-menu');
 function setMotion(value) {
   reduced = value; document.documentElement.dataset.motion = value ? 'reduced' : 'full';
   motion.setAttribute('aria-pressed', String(value)); motion.setAttribute('aria-label', value ? 'Ativar animações' : 'Reduzir animações');
-  if (value) document.querySelectorAll('.reveal').forEach(el => el.classList.add('visible'));
 }
 motion.addEventListener('click', () => setMotion(!reduced));
 motionPreference.addEventListener('change', e => setMotion(e.matches)); setMotion(reduced);
@@ -19,12 +20,26 @@ menu.addEventListener('click', () => { const open = menu.getAttribute('aria-expa
 document.addEventListener('keydown', e => { if(e.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') { closeMenu(); menu.focus(); } });
 $('#nav-links').addEventListener('click', e => { if(e.target.closest('a')) closeMenu(); });
 if ('IntersectionObserver' in window) {
-  const observer = new IntersectionObserver(entries => entries.forEach(entry => { if(entry.isIntersecting) { entry.target.classList.add('visible'); observer.unobserve(entry.target); } }), { threshold: 0.08 });
-  document.querySelectorAll('.about-grid,.section-title,.project-card,.skill-grid,.timeline article,.contact h2').forEach(el => { if(!reduced) { el.classList.add('reveal'); observer.observe(el); } });
+  const observer = new IntersectionObserver(entries => {
+    const siblingsSeen = new Map();
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      const element = entry.target;
+      observer.unobserve(element);
+      if (reduced || element.matches(':focus-within')) continue;
+      const group = element.parentElement;
+      const order = siblingsSeen.get(group) || 0;
+      siblingsSeen.set(group, order + 1);
+      element.style.setProperty('--entry-delay', Math.min(order, 2) * 85 + 'ms');
+      element.classList.add('scroll-entry');
+    }
+  }, { threshold: 0.06 });
+  const targets = '.section-top, .about-grid > *, .section-title > *, .project-card, .skill-grid article, .journey-grid > h2, .timeline article, .contact > *';
+  document.querySelectorAll(targets).forEach(element => observer.observe(element));
 }
 const filters = $('.filters'); filters.hidden = false;
 filters.addEventListener('click', e => { const button = e.target.closest('[data-filter]'); if(!button) return; const filter = button.dataset.filter; let count = 0;
-  document.querySelectorAll('.project-card').forEach(card => { card.hidden = filter !== 'all' && card.dataset.category !== filter; if(!card.hidden) { count++; card.classList.add('visible'); } });
+  document.querySelectorAll('.project-card').forEach(card => { card.hidden = filter !== 'all' && card.dataset.category !== filter; if(!card.hidden) count++; });
   filters.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === button))); $('#filter-status').textContent = `${count} projeto(s) encontrado(s).`;
 });
 let scheduled = false;
@@ -35,6 +50,5 @@ function updateScroll() {
   document.querySelectorAll('#nav-links a').forEach(a => { if(a.hash === `#${active}`) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); }); scheduled = false;
 }
 addEventListener('scroll', () => { if(!scheduled) { scheduled = true; requestAnimationFrame(updateScroll); } }, { passive: true }); addEventListener('resize', updateScroll); updateScroll();
-document.addEventListener('focusin', e => e.target.closest('.reveal')?.classList.add('visible'));
 $('#copy-email').addEventListener('click', async () => { try { await navigator.clipboard.writeText('murilosiqueiratoledo@gmail.com'); $('#copy-feedback').textContent = 'E-mail copiado!'; } catch { $('#copy-feedback').textContent = 'murilosiqueiratoledo@gmail.com'; } });
 $('#grade-form').addEventListener('submit', e => { e.preventDefault(); const tokens = $('#grades').value.split(';').map(x => x.trim()); const values = tokens.map(x => /^\d+(?:[.,]\d+)?$/.test(x) ? Number(x.replace(',', '.')) : NaN); const output = $('#grade-result'); if(!values.length || values.length > 1000 || values.some(v => !Number.isFinite(v) || v < 0 || v > 10)) { output.textContent = 'Informe notas de 0 a 10 separadas por ponto e vírgula.'; output.classList.add('error'); $('#grades').focus(); return; } const format = n => n.toLocaleString('pt-BR', { maximumFractionDigits: 2 }); output.classList.remove('error'); output.textContent = `Média: ${format(values.reduce((sum,v) => sum+v, 0) / values.length)} · Maior: ${format(Math.max(...values))} · Menor: ${format(Math.min(...values))}`; });
