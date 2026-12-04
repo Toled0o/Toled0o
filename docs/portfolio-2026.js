@@ -23,9 +23,13 @@ if ('IntersectionObserver' in window) {
   const observer = new IntersectionObserver(entries => {
     const siblingsSeen = new Map();
     for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
       const element = entry.target;
-      observer.unobserve(element);
+      if (!entry.isIntersecting) {
+        element.classList.remove('scroll-entry');
+        element.classList.add('entry-pending');
+        continue;
+      }
+      if (entry.intersectionRatio < 0.12 || !element.classList.contains('entry-pending')) continue;
       element.classList.remove('entry-pending');
       if (reduced || element.matches(':focus-within')) continue;
       const group = element.parentElement;
@@ -34,7 +38,7 @@ if ('IntersectionObserver' in window) {
       element.style.setProperty('--entry-delay', Math.min(order, 2) * 140 + 'ms');
       element.classList.add('scroll-entry');
     }
-  }, { rootMargin: '0px 0px -8% 0px', threshold: 0 });
+  }, { threshold: [0, 0.12] });
   const targets = '.section-top, .about-grid > *, .section-title > *, .project-card, .skill-grid article, .journey-grid > h2, .timeline article, .contact > *';
   document.querySelectorAll(targets).forEach(element => {
     element.classList.add('entry-pending');
